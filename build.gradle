@@ -44,6 +44,7 @@ dependencies {
 	}
 
 	// Implementation Dependencies FOR THIS MODULE
+	implementation 'org.apache.tika:tika-core:3.2.3'
 
 	// Test Frameworks
 	testImplementation 'io.github.cdimascio:dotenv-java:3.2.0'
