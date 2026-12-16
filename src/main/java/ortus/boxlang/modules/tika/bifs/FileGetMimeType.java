@@ -1,4 +1,4 @@
-package ortus.boxlang.moduleslug.bifs;
+package ortus.boxlang.modules.tika.bifs;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,6 +17,8 @@ import ortus.boxlang.runtime.types.exceptions.BoxIOException;
 @BoxBIF
 public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGetMimeType {
 
+	private static final Tika tika = new Tika();
+
 	@Override
 	public Object _invoke( IBoxContext context, ArgumentsScope arguments ) {
 		if ( !arguments.getAsBoolean( Key.strict ) ) {
@@ -26,7 +28,7 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 		super._invoke( context, arguments );
 		Path path = Path.of( BoxFileCaster.cast( context, arguments.get( Key.file ) ).filepath );
 		try ( InputStream stream = Files.newInputStream( path ) ) {
-			return new Tika().detect( stream );
+			return tika.detect( stream );
 		} catch ( IOException e ) {
 			throw new BoxIOException( e );
 		}

@@ -1,24 +1,22 @@
 {
-	"name": "@MODULE_NAME@",
+	"name": "Boxlang Tika Mime Module",
 	"version": "@build.version@+@build.number@",
-	"location": "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/@MODULE_SLUG@/@build.version@/@MODULE_SLUG@-@build.version@.zip",
+	"location": "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-tika/@build.version@/bx-tika-@build.version@.zip",
 	"author": "Ortus Solutions",
-	"homepage": "https://github.com/ortus-boxlang/@MODULE_SLUG@",
-	"documentation": "https://github.com/ortus-boxlang/@MODULE_SLUG@",
+	"homepage": "https://github.com/ortus-boxlang/bx-tika",
+	"documentation": "https://github.com/ortus-boxlang/bx-tika",
 	"repository": {
 		"type": "git",
-		"URL": "https://github.com/ortus-boxlang/@MODULE_SLUG@"
+		"URL": "https://github.com/ortus-boxlang/bx-tika"
 	},
 	"bugs": "https://ortussolutions.atlassian.net/browse/BLMODULES",
-	"slug": "@MODULE_SLUG@",
-	"shortDescription": "@MODULE_DESCRIPTION@",
+	"slug": "bx-tika",
+	"shortDescription": "Add Tika MIME detection to Boxlang runtimes",
 	"type": "boxlang-modules",
-	"keywords": [
-		"boxlang"
-	],
+	"keywords": ["boxlang"],
 	"boxlang": {
 		"minimumVersion": "1.20.0",
-		"moduleName": "@MODULE_REGISTERED_NAME@"
+		"moduleName": "tika"
 	},
 	"private": false,
 	"license": [

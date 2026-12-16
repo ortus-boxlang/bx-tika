@@ -1,4 +1,4 @@
-# ⚡︎ BoxLang Module: @MODULE_NAME@
+# ⚡︎ BoxLang Module: Tika MIME Module
 
 ```
 |:------------------------------------------------------:|
@@ -16,128 +16,60 @@
 
 <p>&nbsp;</p>
 
-This module overrides `FileGetMimeType` to detect file contents with Apache Tika when `strict` is `true` (the default). Detection uses the file's contents rather than its extension. Strict mode retains BoxLang's checks for missing or empty files and rejects URLs. With `strict=false`, the core BoxLang behavior is unchanged.
+This module enhances BoxLang's MIME type detection by integrating [Apache Tika](https://tika.apache.org/). It overrides the core `FileGetMimeType` built-in function (BIF) so that, in strict mode, a file's MIME type is determined from its **contents** rather than its file extension.
+
+```bash
+# For Operating Systems using our Quick Installer.
+install-bx-module bx-tika
+
+# Using CommandBox to install for web servers.
+box install bx-tika
+```
+
+Once installed, the `FileGetMimeType` BIF is enhanced with content-based MIME detection.
+
+## BIF Overview
+
+### `FileGetMimeType( file, [strict=true] )`
+
+Returns the MIME type of a file.
+
+| Argument | Type           | Required | Default | Description                                                                                    |
+|----------|----------------|----------|---------|------------------------------------------------------------------------------------------------|
+| `file`   | String or File | Yes      | —       | The file path or file object to detect. In non-strict mode this may also be a URL.             |
+| `strict` | Boolean        | No       | `true`  | When `true`, MIME detection is based on file contents. When `false`, core BoxLang behavior is used. |
+
+#### Strict Mode (Default)
+
+When `strict` is `true` (the default), the module inspects a file's actual contents using Apache Tika to determine its MIME type. This means files are detected correctly even when their extension is wrong, missing, or misleading.
+
+As with the core BIF, strict mode throws an exception when the file:
+
+* does not exist
+* is empty
+* is a URL
+
+#### Non-Strict Mode
+
+When `strict` is `false`, the module delegates to core BoxLang behavior: the MIME type is determined from the file name (extension) alone, even for files that do not exist. URLs are also supported in this mode.
+
+#### Examples
 
 ```boxlang
-mimeType = FileGetMimeType( "/path/to/file", true );
+// Content-based detection (strict mode, the default)
+mimeType = FileGetMimeType( "/path/to/report.pdf" );
+mimeType = FileGetMimeType( "/path/to/report.pdf", true );
+
+// Extension-based detection (core BoxLang behavior)
+mimeType = FileGetMimeType( "/path/to/report.pdf", false );
+
+// Detect a URL by name (non-strict mode only)
+mimeType = FileGetMimeType( "https://example.com/document.pdf", false );
 ```
 
-This repository is also a module template. To configure its placeholders, run the setup task from where you cloned it.
+If no MIME type can be determined, `application/octet-stream` is returned.
 
-```bash
-box task run taskFile=src/build/SetupTemplate
-```
-
-The `SetupTemplate` task will ask you for your module name, id and description and configure the template for you! Enjoy!
-
-## Install Skills
-
-If you are using the Copilot agent workflow with this template, restore the project skills from `skills-lock.json` when you first start working in the project:
-
-```bash
-npx skills experimental_install
-```
-
-Run the command from the project root so the workspace restores the pinned skills defined for this template.
-
-## Directory Structure
-
-Here is a brief overview of the directory structure:
-
-- `.github/workflows` - These are the github actions to test and build the module via CI
-- `build` - This is a temporary non-sourced folder that contains the build assets for the module that gradle produces
-- `gradle` - The gradle wrapper and configuration
-- `src` - Where your module source code lives
-- `.cfformat.json` - A CFFormat using the Ortus Standards
-- `.editorconfig` - Smooth consistency between editors
-- `.gitattributes` - Git attributes
-- `.gitignore` - Basic ignores. Modify as needed.
-- `.markdownlint.json` - A linting file for markdown docs
-- `.ortus-java-style.xml` - Ortus Java Style for IntelliJ, VScode, Eclipse.
-- `box.json` - The box.json for your module used to publish to ForgeBox
-- `build.gradle` - The gradle build file for the module
-- `changelog.md` - A nice changelog tracking file
-- `CONTRIBUTING.md` - A contribution guideline
-- `gradlew` - The gradle wrapper
-- `gradlew.bat` - The gradle wrapper for windows
-- `ModuleConfig.cfc` - Your module's configuration. Modify as needed.
-- `readme.md` - Your module's readme. Modify as needed.
-- `settings.gradle` - The gradle settings file
-
-Here is a brief overview of the source directory structure:
-
-- `build` - Build scripts and assets
-- `main` - The main module source code
-  - `bx` - The BoxLang source code
-  - `ModuleConfig.bx` - The BoxLang module configuration
-    - `bifs` - BoxLang built-in functions
-    - `components` - BoxLang components
-    - `config` - BoxLang configuration, schedulers, etc.
-    - `interceptors` - BoxLang interceptors
-    - `libs` - Java libraries to use that are NOT managed by gradle
-    - `models` - BoxLang models
-  - `java` - Java source code
-  - `resources` - Resources for the module placed in final jar
-- `test`
-  - `bx` - The BoxLang test code
-  - `java` - Java test code
-  - `resources` - Resources for testing
-    - `libs` - BoxLang binary goes here for now.
-
-## Project Properties
-
-The project name is defined in the `settings.gradle` file. You can change it there.
-The project version, BoxLang Version and JDK version is defined in the `build.gradle` file. You can change it there.
-
-## Gradle Tasks
-
-Before you get started, you need to run the `downloadBoxLang` task in order to download the latest BoxLang binary until we publish to Maven.
-
-```bash
-gradle downloadBoxLang
-```
-
-This will store the binary under `/src/test/resources/libs` for you to use in your tests and compiler. Here are some basic tasks
-
-| Task                | Description                                                                                                       |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `build`             | The default lifecycle task that triggers the build process, including tasks like `clean`, `assemble`, and others. |
-| `clean`             | Deletes the `build` folders. It helps ensure a clean build by removing any previously generated artifacts.        |
-| `compileJava`       | Compiles Java source code files located in the `src/main/java` directory                                          |
-| `compileTestJava`   | Compiles Java test source code files located in the `src/test/java` directory                                     |
-| `dependencyUpdates` | Checks for updated versions of all dependencies                                                                   |
-| `downloadBoxLang`   | Downloads the latest BoxLang binary for testing                                                                   |
-| `jar`               | Packages your project's compiled classes and resources into a JAR file `build/libs` folder                        |
-| `javadoc`           | Generates the Javadocs for your project and places them in the `build/docs/javadoc` folder                        |
-| `serviceLoader`     | Generates the ServiceLoader file for your project                                                                 |
-| `spotlessApply`     | Runs the Spotless plugin to format the code                                                                       |
-| `spotlessCheck`     | Runs the Spotless plugin to check the formatting of the code                                                      |
-| `tasks`             | Show all the available tasks in the project                                                                       |
-| `test`              | Executes the unit tests in your project and produces the reports in the `build/reports/tests` folder              |
-
-## Tests
-
-Please use the `src/test` folder for your unit tests. You can either test using TestBox o JUnit if it's Java.
-
-## VSCode Tests
-
-If you will be running tests for modules using the VSCode test explorer, then you need to make sure you remove the `/src/main/resources` line item from the configured class path, if not, the BoxLang core will try loading any service loaders it finds in that class path resolution.
-
-> Please note, this IS ONLY FOR MODULE DEVELOPMENT.
-
-Go to the `Java Projects` panel, click on the 3 dots and click on `Configure Classpath`. Remove the `/src/main/resources` line item and hit `APPLY SETTINGS` on the bottom left.
-
-## Github Actions Automation
-
-The github actions will clone, test, package, deploy your module to ForgeBox and the Ortus S3 accounts for API Docs and Artifacts. So please make sure the following environment variables are set in your repository.
-
-> Please note that most of them are already defined at the org level
-
-- `FORGEBOX_TOKEN` - The Ortus ForgeBox API Token
-- `AWS_ACCESS_KEY` - The travis user S3 account
-- `AWS_ACCESS_SECRET` - The travis secret S3
-
-> Please contact the admins in the `#infrastructure` channel for these credentials if needed
+----
 
 ## Ortus Sponsors
 
