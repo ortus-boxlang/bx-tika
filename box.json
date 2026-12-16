@@ -17,7 +17,7 @@
 		"boxlang"
 	],
 	"boxlang": {
-		"minimumVersion": "1.0.0",
+		"minimumVersion": "1.13.0",
 		"moduleName": "@MODULE_REGISTERED_NAME@"
 	},
 	"private": false,

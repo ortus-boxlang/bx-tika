@@ -16,7 +16,13 @@
 
 <p>&nbsp;</p>
 
-This template can be used to create Ortus based BoxLang Modules. To use, just click the `Use this Template` button in the github repository: https://github.com/ortus-boxlang/boxlang-module-template and run the setup task from where you cloned it.
+This module overrides `FileGetMimeType` to detect file contents with Apache Tika when `strict` is `true` (the default). Detection uses the file's contents rather than its extension. Strict mode retains BoxLang's checks for missing or empty files and rejects URLs. With `strict=false`, the core BoxLang behavior is unchanged.
+
+```boxlang
+mimeType = FileGetMimeType( "/path/to/file", true );
+```
+
+This repository is also a module template. To configure its placeholders, run the setup task from where you cloned it.
 
 ```bash
 box task run taskFile=src/build/SetupTemplate
