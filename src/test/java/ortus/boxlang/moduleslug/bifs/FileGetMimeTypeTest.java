@@ -34,6 +34,9 @@ public class FileGetMimeTypeTest extends BaseIntegrationTest {
 		runtime.executeSource( "result = fileGetMimeType( file=file, strict=true )", context );
 		assertEquals( "image/png", variables.get( result ) );
 
+		runtime.executeSource( "result = fileGetMimeType( file, false )", context );
+		assertEquals( "text/plain", variables.get( result ) );
+
 		variables.put( Key.file, file.toFile() );
 		runtime.executeSource( "result = fileGetMimeType( file, true )", context );
 		assertEquals( "image/png", variables.get( result ) );

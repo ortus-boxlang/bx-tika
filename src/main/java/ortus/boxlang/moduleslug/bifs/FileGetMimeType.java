@@ -19,11 +19,11 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 
 	@Override
 	public Object _invoke( IBoxContext context, ArgumentsScope arguments ) {
-		Object result = super._invoke( context, arguments );
 		if ( !arguments.getAsBoolean( Key.strict ) ) {
-			return result;
+			return super._invoke( context, arguments );
 		}
 
+		super._invoke( context, arguments );
 		Path path = Path.of( BoxFileCaster.cast( context, arguments.get( Key.file ) ).filepath );
 		try ( InputStream stream = Files.newInputStream( path ) ) {
 			return new Tika().detect( stream );
