@@ -11,6 +11,7 @@ bin/**
 
 ### BOXLANG ###
 /libs/
+/docs/
 src/test/resources/libs/*
 !src/test/resources/libs/.gitkeep
 .agents/skills/**
