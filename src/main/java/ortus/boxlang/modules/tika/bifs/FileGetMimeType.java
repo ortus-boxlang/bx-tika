@@ -2,6 +2,8 @@ package ortus.boxlang.modules.tika.bifs;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -25,12 +27,34 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 			return super._invoke( context, arguments );
 		}
 
+		Object	fileArgument	= arguments.get( Key.file );
+		URL		url				= toURL( fileArgument );
+		if ( url != null ) {
+			try {
+				return tika.detect( url );
+			} catch ( IOException e ) {
+				throw new BoxIOException( e );
+			}
+		}
+
 		super._invoke( context, arguments );
-		Path path = Path.of( BoxFileCaster.cast( context, arguments.get( Key.file ) ).filepath );
+		Path path = Path.of( BoxFileCaster.cast( context, fileArgument ).filepath );
 		try ( InputStream stream = Files.newInputStream( path ) ) {
 			return tika.detect( stream );
 		} catch ( IOException e ) {
 			throw new BoxIOException( e );
+		}
+	}
+
+	private URL toURL( Object fileArgument ) {
+		if ( ! ( fileArgument instanceof String value ) || !value.regionMatches( true, 0, "http", 0, 4 ) ) {
+			return null;
+		}
+
+		try {
+			return new URL( value );
+		} catch ( MalformedURLException e ) {
+			return null;
 		}
 	}
 }

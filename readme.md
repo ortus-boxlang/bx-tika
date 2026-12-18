@@ -36,8 +36,8 @@ Returns the MIME type of a file.
 
 | Argument | Type           | Required | Default | Description                                                                                    |
 |----------|----------------|----------|---------|------------------------------------------------------------------------------------------------|
-| `file`   | String or File | Yes      | —       | The file path or file object to detect. In non-strict mode this may also be a URL.             |
-| `strict` | Boolean        | No       | `true`  | When `true`, MIME detection is based on file contents. When `false`, core BoxLang behavior is used. |
+| `file`   | String or File | Yes      | —       | The file path, file object, or URL to detect.                                                  |
+| `strict` | Boolean        | No       | `true`  | When `true`, MIME detection is based on file contents. When `false`, the file extension is used. |
 
 #### Strict Mode (Default)
 
@@ -47,7 +47,9 @@ As with the core BIF, strict mode throws an exception when the file:
 
 * does not exist
 * is empty
-* is a URL
+* cannot be read
+
+Unlike the core BIF, strict mode can detect MIME types from HTTP(S) URLs.
 
 #### Non-Strict Mode
 

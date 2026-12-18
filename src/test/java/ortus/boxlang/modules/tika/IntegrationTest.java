@@ -16,6 +16,11 @@ package ortus.boxlang.modules.tika;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.io.IOException;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -59,5 +64,39 @@ public class IntegrationTest extends BaseIntegrationTest {
 
 		// Asserts here
 
+	}
+
+	@DisplayName( "Test strict MIME detection supports HTTP URLs" )
+	@Test
+	public void testStrictModeHttpUrl() throws Exception {
+		try ( ServerSocket server = new ServerSocket( 0 ) ) {
+			int		port		= server.getLocalPort();
+			Thread	responder	= new Thread( () -> respond( server, "Hello from Tika" ) );
+			responder.setDaemon( true );
+			responder.start();
+
+			runtime.executeSource(
+			    "result = fileGetMimeType( \"http://127.0.0.1:" + port + "/file.txt\", true );",
+			    context
+			);
+
+			responder.join( 5000 );
+			assertThat( variables.get( result ) ).isEqualTo( "text/plain" );
+		}
+	}
+
+	private void respond( ServerSocket server, String body ) {
+		try ( Socket socket = server.accept() ) {
+			byte[]	payload	= body.getBytes( StandardCharsets.UTF_8 );
+			String	headers	= "HTTP/1.1 200 OK\r\n"
+			    + "Content-Type: text/plain\r\n"
+			    + "Content-Length: " + payload.length + "\r\n"
+			    + "Connection: close\r\n\r\n";
+			socket.getOutputStream().write( headers.getBytes( StandardCharsets.US_ASCII ) );
+			socket.getOutputStream().write( payload );
+			socket.getOutputStream().flush();
+		} catch ( IOException e ) {
+			// Ignore client disconnects.
+		}
 	}
 }
