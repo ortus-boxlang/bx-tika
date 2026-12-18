@@ -21,14 +21,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ "ubuntu-latest", "windows-latest" ]
-        jdkVersion: [ "21" ]
+        os: ["ubuntu-latest", "windows-latest"]
+        jdkVersion: ["21"]
         experimental: [false]
     permissions:
       checks: write
-      pull-requests: write
       contents: read
-      issues: read
+      # The following permissions are not required with the current config, but would be if `comment: true` was set in the JUnit task
+      # pull-requests: write
+      # issues: read
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
