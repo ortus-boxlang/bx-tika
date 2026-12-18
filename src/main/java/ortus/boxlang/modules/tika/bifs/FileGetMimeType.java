@@ -54,7 +54,8 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 		Path path = Path.of( BoxFileCaster.cast( context, fileArgument ).filepath );
 		try ( InputStream stream = Files.newInputStream( path ) ) {
 			return tika.detect( stream );c
-			    tch ( IOException e ) {
+
+	tch ( IOException e ) {
 			throw new BoxRuntimeException(
 			    "The file ["
 			        + arguments.getAsString( Key.file )
@@ -63,11 +64,11 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 	
 			);
 		}
+
 	}
 
 	private URL toURL( Object fileArgument ) {
 		if ( ! ( fileArgument instanceof String value ) || !value.regionMatches( true, 0, "http", 0, 4 ) ) {
-			
 
 		}
 
