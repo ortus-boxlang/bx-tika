@@ -1,15 +1,20 @@
 package ortus.boxlang.modules.tika.bifs;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
+import java.io.InputStream;
+import java.net.URI;
 import java.net.URL;
-import java.security.Key;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.tika.Tika;
 
 import ortus.boxlang.runtime.bifs.BoxBIF;
 import ortus.boxlang.runtime.context.IBoxContext;
+import ortus.boxlang.runtime.dynamic.casters.BoxFileCaster;
 import ortus.boxlang.runtime.scopes.ArgumentsScope;
+import ortus.boxlang.runtime.scopes.Key;
+import ortus.boxlang.runtime.types.exceptions.BoxRuntimeException;
 
 @BoxBIF
 public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGetMimeType {
@@ -42,26 +47,24 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 				return tika.detect( url );
 			} catch ( IOException e ) {
 				throw new BoxRuntimeException(
-			    "An exception occurred attempting to detect the MIME type for the URL ["
-			        + arguments.getAsString( Key.file )
-			        + "]"
-				, e
-			);
+				    "An exception occurred attempting to detect the MIME type for the URL ["
+				        + arguments.getAsString( Key.file )
+				        + "]",
+				    e
+				);
 			}
 		}
 
-		super._invoke( context, arguments );
 		Path path = Path.of( BoxFileCaster.cast( context, fileArgument ).filepath );
 		try ( InputStream stream = Files.newInputStream( path ) ) {
-			return tika.detect( stream );c
+			return tika.detect( stream );
 
-	tch ( IOException e ) {
+		} catch ( IOException e ) {
 			throw new BoxRuntimeException(
 			    "The file ["
 			        + arguments.getAsString( Key.file )
-			        + "] does not exist. T
+			        + "] does not exist. The MIME type could not be determined."
 
-	
 			);
 		}
 
@@ -70,11 +73,12 @@ public class FileGetMimeType extends ortus.boxlang.runtime.bifs.global.io.FileGe
 	private URL toURL( Object fileArgument ) {
 		if ( ! ( fileArgument instanceof String value ) || !value.regionMatches( true, 0, "http", 0, 4 ) ) {
 
+			return null;
 		}
 
 		try {
-			return new URL( value );
-		} catch ( MalformedURLException e ) {
+			return new URI( value ).toURL();
+		} catch ( Exception e ) {
 			return null;
 		}
 	}
