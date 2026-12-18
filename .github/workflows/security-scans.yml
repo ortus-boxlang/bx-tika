@@ -71,7 +71,9 @@ jobs:
           echo "Using branch: $BRANCH"
 
       - name: Build it!
-        run: ./gradlew clean jar
+        run: |
+          ./gradlew downloadBoxLang
+          ./gradlew clean jar
 
       - name: Scan generated packages (Table Output)
         uses: anchore/scan-action@v7
