@@ -14,20 +14,34 @@
  */
 package ortus.boxlang.modules.tika;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static com.google.common.truth.Truth.assertThat;
 
-import java.io.IOException;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
+
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 
 /**
  * This loads the module and runs an integration test on the module.
  */
 public class IntegrationTest extends BaseIntegrationTest {
+
+	@RegisterExtension
+	static WireMockExtension wireMock = WireMockExtension.newInstance()
+	    .options( wireMockConfig().dynamicPort() )
+	    .build();
+
+	@BeforeEach
+	public void setupEach() {
+		super.setupEach();
+		wireMock.resetAll();
+	}
 
 	@DisplayName( "Test the module loads in BoxLang" )
 	@Test
@@ -68,35 +82,18 @@ public class IntegrationTest extends BaseIntegrationTest {
 
 	@DisplayName( "Test strict MIME detection supports HTTP URLs" )
 	@Test
-	public void testStrictModeHttpUrl() throws Exception {
-		try ( ServerSocket server = new ServerSocket( 0 ) ) {
-			int		port		= server.getLocalPort();
-			Thread	responder	= new Thread( () -> respond( server, "Hello from Tika" ) );
-			responder.setDaemon( true );
-			responder.start();
+	public void testStrictModeHttpUrl() {
+		wireMock.stubFor( get( urlEqualTo( "/file.txt" ) )
+		    .willReturn( aResponse()
+		        .withStatus( 200 )
+		        .withHeader( "Content-Type", "text/plain" )
+		        .withBody( "Hello from Tika" ) ) );
 
-			runtime.executeSource(
-			    "result = fileGetMimeType( \"http://127.0.0.1:" + port + "/file.txt\", true );",
-			    context
-			);
+		runtime.executeSource(
+		    "result = fileGetMimeType( \"" + wireMock.baseUrl() + "/file.txt\", true );",
+		    context
+		);
 
-			responder.join( 5000 );
-			assertThat( variables.get( result ) ).isEqualTo( "text/plain" );
-		}
-	}
-
-	private void respond( ServerSocket server, String body ) {
-		try ( Socket socket = server.accept() ) {
-			byte[]	payload	= body.getBytes( StandardCharsets.UTF_8 );
-			String	headers	= "HTTP/1.1 200 OK\r\n"
-			    + "Content-Type: text/plain\r\n"
-			    + "Content-Length: " + payload.length + "\r\n"
-			    + "Connection: close\r\n\r\n";
-			socket.getOutputStream().write( headers.getBytes( StandardCharsets.US_ASCII ) );
-			socket.getOutputStream().write( payload );
-			socket.getOutputStream().flush();
-		} catch ( IOException e ) {
-			// Ignore client disconnects.
-		}
+		assertThat( variables.get( result ) ).isEqualTo( "text/plain" );
 	}
 }
