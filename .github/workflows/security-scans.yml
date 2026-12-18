@@ -29,7 +29,7 @@ on:
         type: boolean
   schedule:
     # Run this against the main branch every Monday at 5:30 AM
-    - cron: "30 5 * * 2"
+    - cron: "30 5 * * 1"
 
 permissions: write-all
 
