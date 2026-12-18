@@ -43,7 +43,7 @@ dependencies {
 		testImplementation files( 'src/test/resources/libs/boxlang-' + boxlangVersion + '.jar' )
 	// }
 
-	// Implementation Dependencies FOR THIS MODULE
+	// Implementation Dependencies
 	implementation 'org.apache.tika:tika-core:3.2.3'
 
 	// Test Frameworks
